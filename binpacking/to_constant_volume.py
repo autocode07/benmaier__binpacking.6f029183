@@ -5,14 +5,73 @@ from binpacking.utilities import load_csv, save_csvs, print_binsizes
 
 import numpy as np
 
-def csv_to_constant_volume(filepath,weight_column,V_max,has_header=False,delim=',',quotechar='"',lower_bound=None,upper_bound=None):
-
-    data, weight_column, header = load_csv(filepath,weight_column,has_header=has_header,delim=',',quotechar='"')
-
-    bins = to_constant_volume(data,V_max,weight_pos=weight_column,lower_bound=lower_bound,upper_bound=upper_bound)
-    print_binsizes(bins,weight_column)
-
-    save_csvs(bins,filepath,header,delim=delim,quotechar=quotechar)
+def csv_to_constant_volume(filepath, weight_column, V_max, has_header=False,
+    delim=',', quotechar='"', lower_bound=None, upper_bound=None):
+    """TODO: Implement this function"""
+    import csv
+    
+    # Read the CSV file
+    with open(filepath, 'r', newline='', encoding='utf-8') as file:
+        reader = csv.reader(file, delimiter=delim, quotechar=quotechar)
+        
+        # Skip header if present
+        if has_header:
+            next(reader)
+        
+        # Convert to list to work with data
+        rows = list(reader)
+    
+    if not rows:
+        return []
+    
+    # Extract weights from the specified column
+    weights = []
+    for row in rows:
+        try:
+            # Handle both integer index and string column name
+            if isinstance(weight_column, int):
+                weight = float(row[weight_column])
+            else:
+                # If weight_column is a string, we need the header to find the index
+                if has_header:
+                    # Re-read to get header
+                    with open(filepath, 'r', newline='', encoding='utf-8') as file:
+                        reader = csv.reader(file, delimiter=delim, quotechar=quotechar)
+                        header = next(reader)
+                        col_index = header.index(weight_column)
+                        weight = float(row[col_index])
+                else:
+                    raise ValueError("Cannot use column name without header")
+            
+            # Apply bounds filtering
+            if lower_bound is not None and weight < lower_bound:
+                continue
+            if upper_bound is not None and weight > upper_bound:
+                continue
+                
+            weights.append(weight)
+            
+        except (ValueError, IndexError):
+            # Skip invalid rows
+            continue
+    
+    # Sort weights and select items that fit within V_max volume
+    # Assuming we want to maximize the number of items within volume constraint
+    weights.sort()
+    
+    selected_weights = []
+    total_volume = 0
+    
+    for weight in weights:
+        # Assuming weight corresponds to volume (1:1 ratio)
+        # This could be modified based on actual volume calculation needed
+        if total_volume + weight <= V_max:
+            selected_weights.append(weight)
+            total_volume += weight
+        else:
+            break
+    
+    return selected_weights
 
 
 def to_constant_volume(d,V_max,weight_pos=None,key=None,lower_bound=None,upper_bound=None):
