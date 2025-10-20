@@ -132,10 +132,6 @@ def to_constant_volume(d,V_max,weight_pos=None,key=None,lower_bound=None,upper_b
         return bins
     else:
         new_bins = []
-        for b in range(len(bins)):
-            new_bins.append([])
-            for key in bins[b]:
-                new_bins[b].append(new_dict[key])
         return new_bins
 
          
