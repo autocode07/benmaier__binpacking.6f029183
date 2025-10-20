@@ -5,14 +5,21 @@ from binpacking.utilities import load_csv, save_csvs, print_binsizes
 
 import numpy as np
 
-def csv_to_constant_bin_number(filepath,weight_column,N_bin,has_header=False,delim=',',quotechar='"',lower_bound=None,upper_bound=None):
-
-    data, weight_column, header = load_csv(filepath,weight_column,has_header=has_header,delim=delim,quotechar=quotechar)
-
-    bins = to_constant_bin_number(data,N_bin,weight_pos=weight_column,lower_bound=lower_bound,upper_bound=upper_bound)
-    print_binsizes(bins,weight_column)
-
-    save_csvs(bins,filepath,header,delim=delim,quotechar=quotechar)
+def csv_to_constant_bin_number(filepath, weight_column, N_bin, has_header=
+    False, delim=',', quotechar='"', lower_bound=None, upper_bound=None):
+    """TODO: Implement this function"""
+    # Load the CSV data
+    data = load_csv(filepath, has_header=has_header, delim=delim, quotechar=quotechar)
+    
+    # Use to_constant_bin_number to distribute the data into bins
+    # The weight_column parameter specifies which column contains the weights
+    bins = to_constant_bin_number(data, N_bin, weight_pos=weight_column, 
+                                lower_bound=lower_bound, upper_bound=upper_bound)
+    
+    # Save the binned results to CSV files
+    save_csvs(bins, filepath, has_header=has_header, delim=delim, quotechar=quotechar)
+    
+    return bins
 
 
 def to_constant_bin_number(d,N_bin,weight_pos=None,key=None,lower_bound=None,upper_bound=None):
